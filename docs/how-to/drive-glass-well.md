@@ -21,7 +21,7 @@ npx skills add fixed-width/skills -s glass-drive
 ```
 
 Install it for your agent to make these habits available in later tasks. The skill stays optional;
-Glass needs no app cooperation to run. New configurations use the lean profile, where actions go
+Glass needs no app cooperation to run. The default lean profile sends actions
 through `glass_do`; see [tool profiles](../reference/tools.md#tool-profiles) when adapting older
 examples that use standalone tools.
 

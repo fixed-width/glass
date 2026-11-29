@@ -588,7 +588,7 @@ where
 
 /// Serve MCP over stdio (the default transport) and tear down on EOF or signal.
 pub async fn run_stdio(glass: Glass, report: crate::audit::AuditReport) -> anyhow::Result<()> {
-    run_stdio_with_profile(glass, report, tool_profile::ToolProfile::Full).await
+    run_stdio_with_profile(glass, report, tool_profile::ToolProfile::default()).await
 }
 
 /// Serve stdio with a tool profile fixed for the server lifetime.

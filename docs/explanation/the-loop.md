@@ -38,18 +38,17 @@ Looking at a screenshot consumes model context; its cost depends on the model an
 A screenshot, act, screenshot, compare loop pays that cost on every check, many of
 which only need to answer a yes/no question: *did anything change yet?*
 
-Glass is built so those checks are cheap. The comparison and waiting tools — `glass_diff`, the
-`glass_wait_for_*` family, and `glass_wait_stable` with `include_image:false` — return **text only**:
-a changed-percentage, a bounding box, a matched/not-matched flag. An agent can save a baseline, act,
+`glass_diff` and `glass_wait_for_region` return text by default, including changed percentage,
+bounding boxes, or match status. An agent can save a baseline, act,
 and confirm the result moved without ever decoding a new image. It spends a screenshot only when it
 genuinely needs to *read* the pixels — and even then it can crop to a tight region, because a small
 region is a large, recurring saving over a full-window capture.
 
 The same instinct drives the wait-for-condition tools: instead of polling with screenshots until a
 button enables or a log line appears, an agent issues one blocking text call that returns when the
-condition is met or times out. Standalone predicates time out softly; an unmatched element wait in
-`glass_do` fails that sequence. The lean profile exposes actions and element waits through
-`glass_do`, and log waits through `glass_logs.wait`, while retaining the same text-first approach.
+condition is met or times out. The default lean profile exposes element waits through `glass_do`
+and log waits through `glass_logs` with `wait`. An unmatched element wait fails the `glass_do`
+sequence. The full profile's standalone element wait returns `matched:false` on timeout.
 
 ## No silent fallbacks
 

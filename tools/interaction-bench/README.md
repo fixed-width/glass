@@ -37,7 +37,7 @@ The minimum configuration is `{"browser":"/absolute/path/firefox"}`. Defaults:
 
 | Setting | Default |
 |---|---|
-| `drivers` | One Glass adapter using `target/release/glass-mcp` |
+| `drivers` | One Glass adapter using `target/release/glass-mcp --tool-profile full` |
 | `cases` | The twelve web cases; application cases require explicit selection |
 | `repetitions`, `warmups`, `seed` | 10 measured, 1 warm-up, ordering seed 41 |
 | `browser_family` | `firefox`; also accepts `chromium` |
@@ -49,6 +49,9 @@ The minimum configuration is `{"browser":"/absolute/path/firefox"}`. Defaults:
 | `frame_limit_bytes`, `evidence_limit_bytes` | 64 MiB per frame; 512 MiB wire/archive caps and aggregate acceptance limit |
 | `allow_dirty` | `false`; opt in only for labelled development evidence |
 | `optional_cases`, `exclusions` | Empty; every scheduled case is required |
+
+The Glass benchmark recipes call standalone tools. Include `--tool-profile full` in custom Glass
+driver commands.
 
 `browser_args` appends declared browser launch flags. `app_env` supplies declared target environment
 overrides. Wayland defaults `app_env.WLR_RENDERER` to `pixman` and records it in the configuration;

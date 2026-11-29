@@ -90,15 +90,14 @@ brew install idb-companion
 
 With `idb_companion` on `PATH`, these tools work against the Simulator:
 
-- **Input** — `glass_click`, `glass_type`, `glass_key`, `glass_scroll`, and `glass_drag` map to
-  synthetic touches and keystrokes. As on any touch backend, `glass_scroll` is delivered as a real
-  one-finger swipe (it is *input*, not an inert wheel event), so over an interactive surface it can
-  mutate app state — see [`glass_scroll`](../reference/tools.md#glass_scroll).
-- **Accessibility** — `glass_a11y_snapshot`, `glass_a11y_marks`, `glass_click_element`,
-  `glass_set_value`, `glass_wait_for_element`, and `glass_scroll_to_element` read and drive the
-  Simulator's accessibility tree.
+- Use `click`, `type`, `key`, `scroll`, and `drag` actions in `glass_do` to send synthetic touches
+  and keystrokes. A scroll sends a one-finger swipe and can mutate app state over an interactive
+  surface. See [touch scrolling](../reference/tools.md#glass_scroll).
+- Read the accessibility tree with `glass_a11y_snapshot`, or use `glass_screenshot` with
+  `annotations: "accessibility"` for numbered elements. Use `glass_do` for `click_element`,
+  `set_value`, `wait_for_element`, and `scroll_to_element` actions.
 
-- **Pinch** — `glass_gesture` with two pointers whose separation changes actuates a real
+- A `gesture` action in `glass_do` with two pointers whose separation changes actuates a real
   two-finger pinch. Rotation, two-finger pan and three-or-more-finger gestures are refused by name:
   idb's only multi-contact primitive is a pinch, so there is nothing to map them onto.
 
@@ -134,18 +133,18 @@ Agents can call `glass_capabilities` with `backend: "ios"` before launch for set
 `glass_start` and `glass_capabilities` with `scope: "session"` report the selected reader.
 The first guest read verifies that the companion served it through `axbridge`. Use `glass_a11y_snapshot`
 to find the page's `Document` and look up controls with `glass_find_elements`. If the page is
-still loading, wait for a known control with `glass_wait_for_element` or its `glass_do` action. For WebView
+still loading, use `wait_for_element` in `glass_do` to wait for a known control. For WebView
 actions, use a fresh screenshot to choose tap coordinates, then verify the result with another
 read. Glass refuses element clicks on guest nodes without verified bounds. idb's marker press
 looks up the first match in the foreground app, so it cannot guarantee an app-bound, unique target
 at dispatch. Native controls with verified bounds can still use the automatic pointer path. Use
-`glass_wait_for_element` with `value` to verify a reported control value.
+the `wait_for_element` action with `value` to verify a reported control value.
 Pass `accessibility_reader: "ax"` to choose the host reader. Omit the field to use the server
 default, which is `ax` unless `GLASS_IOS_ACCESSIBILITY_BACKEND` sets a different default.
 
 ### Enter text with the guest reader
 
-Text writes through `glass_set_value` that reach the `axbridge` reader return
+Text writes through `set_value` that reach the `axbridge` reader return
 `unsupported_operation` with `dispatch: "not_dispatched"`. idb reports the field's value
 but cannot verify keyboard focus for a semantic write.
 
@@ -181,13 +180,14 @@ which is exactly `glass_clipboard_set` followed by an in-app paste — iOS raise
    `UIPasteboard.general`.
 2. That first read comes back empty and the consent alert appears. Glass surfaces it in the
    accessibility tree — the frontmost app's name briefly blanks to `" "` while SpringBoard's alert is
-   up — so `glass_a11y_snapshot`, then `glass_click_element` the **Allow Paste** button.
+   up. Read the tree with `glass_a11y_snapshot`, then use `click_element` in `glass_do` to press
+   **Allow Paste**.
 3. Drive the control again; the app now reads the value (the grant sticks, so the retry doesn't
    re-prompt).
 
-Expect the modal: a bare `glass_wait_for_log` on the paste times out on the first tap and looks like
-a dropped clipboard when it is really the consent gate. `glass_clipboard_get` is unaffected — it
-reads the pasteboard over `simctl`, not through an in-app `UIPasteboard` read, so it never prompts.
+Handle the alert before using `glass_logs` with `wait` to verify the paste. The log wait can time
+out after the first tap while the app is waiting for consent. `glass_clipboard_get` reads the
+pasteboard over `simctl` without prompting.
 
 ## Check the setup
 

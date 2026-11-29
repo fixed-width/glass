@@ -32,19 +32,12 @@ impl TestServer {
 }
 
 async fn start_server(token: Option<&str>) -> TestServer {
-    start_server_with_profile(token, glass_mcp::tool_profile::ToolProfile::Full).await
-}
-
-async fn start_server_with_profile(
-    token: Option<&str>,
-    profile: glass_mcp::tool_profile::ToolProfile,
-) -> TestServer {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let cfg = ServeConfig {
         addr,
         token: token.map(String::from),
-        tool_profile: profile,
+        tool_profile: Default::default(),
         trace: None,
         recordings: None,
     };
@@ -66,9 +59,8 @@ async fn start_server_with_profile(
 }
 
 #[tokio::test]
-async fn lean_http_exposes_batch_and_refuses_omitted_tools() {
-    let server =
-        start_server_with_profile(Some("tok"), glass_mcp::tool_profile::ToolProfile::Lean).await;
+async fn default_http_exposes_batch_and_refuses_omitted_tools() {
+    let server = start_server(Some("tok")).await;
     let client = ().serve(client_transport(&server.url, Some("tok"))).await.unwrap();
     let inventory = client.list_all_tools().await.unwrap();
     assert_eq!(inventory.len(), 18);

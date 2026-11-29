@@ -83,7 +83,7 @@ fn initialize_list_tools_and_call_stop() {
     for expected in [
         "glass_start",
         "glass_screenshot",
-        "glass_click",
+        "glass_do",
         "glass_stop",
         "glass_list_windows",
         "glass_select_window",
@@ -93,6 +93,7 @@ fn initialize_list_tools_and_call_stop() {
             "missing tool {expected}; got {names:?}"
         );
     }
+    assert!(!names.iter().any(|n| n == "glass_click"), "{names:?}");
 
     send(
         &mut stdin,

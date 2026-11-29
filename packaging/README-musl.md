@@ -40,15 +40,15 @@ MCP client. For a client using `mcpServers` JSON:
 {
   "mcpServers": {
     "glass": {
-      "command": "/home/YOU/.local/bin/glass-mcp",
-      "args": ["--tool-profile", "lean"]
+      "command": "/home/YOU/.local/bin/glass-mcp"
     }
   }
 }
 ```
 
-Reload the MCP connection. Lean exposes actions through `glass_do`; the full profile adds
-standalone action tools. Check your binary's inventory with `glass-mcp tools --json`.
+Reload the MCP connection. The default lean profile exposes actions through `glass_do`.
+Add `"args": ["--tool-profile", "full"]` to expose standalone tools. Check your binary's
+default inventory with `glass-mcp tools --json`.
 
 Ask the agent to launch an installed X11 app and take a screenshot, then stop it. For example,
 install `x11-apps` and ask it to launch `xclock`. The app runs on a private display; Glass does not

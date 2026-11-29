@@ -76,10 +76,9 @@ Use `glass_find_elements` to inspect candidates when the intended target is not 
 enough to act on directly. Use `glass_a11y_snapshot` to explore the app's controls. See the
 [tool reference](docs/reference/tools.md#glass_click_element) for click modes and platform behavior.
 
-For a canvas or custom-rendered app with no accessibility tree, drive it by pixels instead —
-`glass_screenshot`, `glass_click {x,y}`, and `glass_diff`, which returns `changed_pct` + a `bbox` as
-text, so routine checks between screenshots cost no vision tokens. Why the loop is shaped this way:
-[the build → see → interact → debug loop](docs/explanation/the-loop.md).
+For a canvas or custom-rendered app with no accessibility tree, use `glass_screenshot` and the
+`click` action in `glass_do`. Use `glass_diff` to verify a change from `changed_pct` and `bbox`
+without another image. See [the build → see → interact → debug loop](docs/explanation/the-loop.md).
 
 To review a run after the app stops, opt into [session evidence recording](docs/how-to/record-session-evidence.md)
 with `--trace-dir`. Glass retains tool inputs and requested results in bounded storage, then
@@ -110,10 +109,10 @@ Then [connect Glass to your agent](docs/how-to/connect-an-agent.md) and run `gla
 the environment. New here? Follow [the Linux/X11 tutorial](docs/tutorial/first-drive.md) to build,
 drive and verify a small test app.
 
-For new agent configurations, use `glass-mcp --tool-profile lean` for 18 tools, with actions through
-`glass_do`, annotated screenshots and optional log waits. The full toolbox remains the compatible
-binary default. Inspect either inventory without
-starting a session using `glass-mcp tools --json`; see [tool profiles](docs/reference/tools.md#tool-profiles).
+Glass defaults to the 18-tool lean profile, with actions through `glass_do`, annotated screenshots
+and optional log waits. Add `--tool-profile full` to expose standalone tools. Inspect the selected
+inventory without starting a session with `glass-mcp tools --json`.
+See the [tool profiles reference](docs/reference/tools.md#tool-profiles).
 
 ## Drive it well — the `glass-drive` skill
 

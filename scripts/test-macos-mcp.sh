@@ -70,7 +70,9 @@ try:
     tools = recv(proc)
     names = [t["name"] for t in tools["result"]["tools"]]
     assert "glass_start" in names, f"glass_start missing from tools/list: {names}"
-    print(f"OK: glass-mcp stdio server listed {len(names)} tools incl. glass_start")
+    assert "glass_do" in names, f"glass_do missing from tools/list: {names}"
+    assert "glass_click" not in names, f"unexpected standalone tool in tools/list: {names}"
+    print(f"OK: glass-mcp stdio server listed {len(names)} lean tools")
 finally:
     signal.alarm(0)
     proc.stdin.close()

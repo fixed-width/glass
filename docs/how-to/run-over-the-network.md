@@ -19,7 +19,7 @@ Generate a token, then serve with it:
 ```bash
 mkdir -p ~/.glass
 glass-mcp gen-token --out ~/.glass/token                  # cross-platform CSPRNG token
-glass-mcp serve --http --tool-profile lean --addr 0.0.0.0:7300 --token-file ~/.glass/token
+glass-mcp serve --http --addr 0.0.0.0:7300 --token-file ~/.glass/token
 ```
 
 The client supplies the token as an `Authorization: Bearer <token>` header (check your client's docs

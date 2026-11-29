@@ -44,6 +44,7 @@ area is reduced. A one-pixel change may disappear in a preview and still count i
 Lossless WebP preserves the preview pixels; `pixel_exact:false` means native detail was discarded.
 Do not substitute a resized preview for a baseline.
 
-`glass_wait_stable` and `glass_wait_for_region` also accept these limits for returned images.
+`glass_wait_for_region` and the full profile's `glass_wait_stable` also accept these limits for
+returned images.
 Image inclusion rules stay the same, and optional session traces retain exactly the returned bytes.
 See the [tool reference](../reference/tools.md#image-size-controls) for metadata and edge cases.

@@ -13,6 +13,7 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 use glass_core::{AppSpec, AxNodeId, AxTree, Glass, SandboxLevel};
+use glass_mcp::tool_profile::ToolProfile;
 
 use common::Xvfb;
 use common::mcp_cost;
@@ -24,7 +25,7 @@ async fn probe_fixture_a11y_tree_is_reachable() {
     // SAFETY: single-threaded test setup; runs before any server task spawns.
     unsafe { std::env::set_var("GLASS_DISPLAY", &xvfb.display) };
 
-    let client = mcp_cost::boot_mcp().await;
+    let client = mcp_cost::boot_mcp(ToolProfile::default()).await;
     mcp_cost::start_fixture(&client).await;
     let outline = mcp_cost::wait_for_widgets(&client).await;
     eprintln!("---- a11y outline ----\n{outline}\n----------------------");
@@ -53,7 +54,7 @@ async fn glass_do_semantic_form_completes_in_one_action_call() {
     // SAFETY: single-threaded test setup; runs before any server task spawns.
     unsafe { std::env::set_var("GLASS_DISPLAY", &xvfb.display) };
 
-    let client = mcp_cost::boot_mcp().await;
+    let client = mcp_cost::boot_mcp(ToolProfile::default()).await;
     mcp_cost::start_fixture(&client).await;
     let outline = mcp_cost::wait_for_widgets(&client).await;
     eprintln!("---- a11y outline ----\n{outline}\n----------------------");
@@ -117,9 +118,9 @@ async fn glass_do_semantic_form_completes_in_one_action_call() {
 
     let (logged, _) = mcp_cost::call(
         &client,
-        "glass_wait_for_log",
+        "glass_logs",
         serde_json::json!({
-            "contains":"[fixture] apply", "cursor":0, "timeout_ms":3_000
+            "contains":"[fixture] apply", "cursor":0, "wait": { "timeout_ms":3_000 }
         }),
     )
     .await;
@@ -136,7 +137,7 @@ async fn glass_do_terminal_then_returns_real_ordered_image_siblings() {
     // SAFETY: single-threaded test setup; runs before any server task spawns.
     unsafe { std::env::set_var("GLASS_DISPLAY", &xvfb.display) };
 
-    let client = mcp_cost::boot_mcp().await;
+    let client = mcp_cost::boot_mcp(ToolProfile::default()).await;
     mcp_cost::start_fixture(&client).await;
     let outline = mcp_cost::wait_for_widgets(&client).await;
     let text_id = mcp_cost::find_by_role(&outline, "text").expect("text field id");
@@ -227,7 +228,7 @@ async fn glass_do_real_terminal_failure_preserves_actions_and_unexecutes_later_o
     // SAFETY: single-threaded test setup; runs before any server task spawns.
     unsafe { std::env::set_var("GLASS_DISPLAY", &xvfb.display) };
 
-    let client = mcp_cost::boot_mcp().await;
+    let client = mcp_cost::boot_mcp(ToolProfile::default()).await;
     mcp_cost::start_fixture(&client).await;
     let outline = mcp_cost::wait_for_widgets(&client).await;
     let apply_id = mcp_cost::find_named_button(&outline, "Apply").expect("Apply button id");
@@ -277,7 +278,7 @@ async fn arm_a_is_text_only_and_completes() {
     // SAFETY: single-threaded test setup; runs before any server task spawns.
     unsafe { std::env::set_var("GLASS_DISPLAY", &xvfb.display) };
 
-    let client = mcp_cost::boot_mcp().await;
+    let client = mcp_cost::boot_mcp(ToolProfile::Full).await;
     mcp_cost::start_fixture(&client).await;
     let report = mcp_cost::run_arm_a(&client).await;
     eprintln!("{report}");
@@ -303,7 +304,7 @@ async fn arm_b_uses_images_and_completes() {
     // SAFETY: single-threaded test setup; runs before any server task spawns.
     unsafe { std::env::set_var("GLASS_DISPLAY", &xvfb.display) };
 
-    let client = mcp_cost::boot_mcp().await;
+    let client = mcp_cost::boot_mcp(ToolProfile::Full).await;
     mcp_cost::start_fixture(&client).await;
     let report = mcp_cost::run_arm_b(&client).await;
     eprintln!("{report}");
@@ -330,7 +331,7 @@ async fn verification_cost_semantic_beats_screenshot() {
     // SAFETY: single-threaded test setup; runs before any server task spawns.
     unsafe { std::env::set_var("GLASS_DISPLAY", &xvfb.display) };
 
-    let client = mcp_cost::boot_mcp().await;
+    let client = mcp_cost::boot_mcp(ToolProfile::Full).await;
     mcp_cost::start_fixture(&client).await;
     let (a, b) = mcp_cost::run_verification_cost(&client).await;
 

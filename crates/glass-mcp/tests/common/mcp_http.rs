@@ -139,7 +139,7 @@ impl InProcessMcpHarness {
             let cfg = ServeConfig {
                 addr,
                 token: Some(server_token),
-                tool_profile: Default::default(),
+                tool_profile: glass_mcp::tool_profile::ToolProfile::Full,
                 trace: None,
                 recordings: None,
             };
@@ -244,6 +244,8 @@ impl ProcessMcpHarness {
             .args([
                 "serve",
                 "--http",
+                "--tool-profile",
+                "full",
                 "--addr",
                 &addr.to_string(),
                 "--token-file",

@@ -40,7 +40,7 @@ glass-mcp --trace-dir /absolute/path/glass-traces
 The same flags work over HTTP and with either tool profile:
 
 ```sh
-glass-mcp serve --http --tool-profile lean --trace-dir /absolute/path/glass-traces
+glass-mcp serve --http --trace-dir /absolute/path/glass-traces
 ```
 
 Glass prints the new `trace-…` child directory on stderr. One child covers that server process,

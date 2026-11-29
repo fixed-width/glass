@@ -96,7 +96,7 @@ pub async fn assert_blink_region_e2e(testapp: &str, backend: &str, start_timeout
         let cfg = ServeConfig {
             addr,
             token: Some("e2e".into()),
-            tool_profile: Default::default(),
+            tool_profile: glass_mcp::tool_profile::ToolProfile::Full,
             trace: None,
             recordings: None,
         };

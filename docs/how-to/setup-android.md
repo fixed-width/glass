@@ -91,14 +91,14 @@ up.
 
 Over plain `adb`, Glass types with `input text`/`keyevent` and can't reach the system clipboard. The
 agent closes both gaps: it runs on the device as a shell-uid `app_process` server and gives Glass real
-`MotionEvent`/`KeyEvent` injection (faithful Unicode, plus multi-touch gestures via `glass_gesture`) and
+`MotionEvent`/`KeyEvent` injection (faithful Unicode and multi-touch `gesture` actions in `glass_do`) and
 clipboard get/set. Without `glass-agent.jar`, Glass uses the `adb` input path and `glass_clipboard_*`
 report unsupported. Set `GLASS_ANDROID_AGENT=off` to force the `adb` paths even when the jar is present.
 
 ### A11y service — Compose-rich tree + high-fidelity `set_value`
 
 `glass_a11y_snapshot` works over plain `adb` via `uiautomator`, but `uiautomator` tends to flatten
-Jetpack Compose UIs, and `glass_set_value` falls back to keystroke simulation. The on-device
+Jetpack Compose UIs, and the `set_value` action falls back to keystroke simulation. The on-device
 **AccessibilityService** reads the live `AccessibilityNodeInfo` tree (so Compose semantics come through)
 and sets editable fields via the real `ACTION_SET_TEXT`; Glass enables it and restores the device's
 prior accessibility state on teardown. Without `glass-a11y.apk`, Glass uses the `uiautomator` reader.
@@ -117,7 +117,7 @@ value and size all still match, it acts on it where it now is. Where two element
 on all four, it refuses and names both positions rather than guess between them — as it does for an
 element that was resized, renamed, now holds different data, or is gone.
 
-The service also backs **`glass_click_element`**, which actuates through Android's `ACTION_CLICK`
+The service also backs `click_element` in `glass_do`, which actuates through Android's `ACTION_CLICK`
 instead of tapping the element's centre. That reaches a control scrolled far below the fold or
 covered by something else, and it makes two outcomes honest that a tap cannot:
 
