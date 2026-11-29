@@ -180,11 +180,13 @@ thread_local! {
     static FAIL_WORKER_SPAWN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
+#[cfg(test)]
 fn worker_spawn_enabled() -> bool {
-    #[cfg(test)]
-    if FAIL_WORKER_SPAWN.with(std::cell::Cell::get) {
-        return false;
-    }
+    !FAIL_WORKER_SPAWN.with(std::cell::Cell::get)
+}
+
+#[cfg(not(test))]
+fn worker_spawn_enabled() -> bool {
     true
 }
 

@@ -41,7 +41,7 @@ impl Shared {
     fn stop(&self, state: u8, reason: &str) {
         if self
             .state
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |current| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |current| {
                 (current < state && current != CLOSED).then_some(state)
             })
             .is_ok()
@@ -53,7 +53,7 @@ impl Shared {
     fn reserve(&self, count: usize) -> bool {
         if self
             .pending_bytes
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |used| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |used| {
                 used.checked_add(count)
                     .filter(|next| *next <= MAX_PENDING_BYTES)
             })

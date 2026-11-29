@@ -19,6 +19,11 @@ internal refactors, CI, or test-only changes.
 
 ## [Unreleased]
 
+### Changed
+
+- Source builds use Rust 1.100.0. Cargo applies a seven-day minimum publish age when selecting
+  new dependency versions, configured through `registry.global-min-publish-age` in `.cargo/config.toml`.
+
 ## [1.10.0] - 2026-11-21
 
 ### Added

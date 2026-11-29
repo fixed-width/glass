@@ -54,6 +54,26 @@ pub fn resolve_shim(exe_dir: &Path, env_override: Option<PathBuf>) -> Option<Pat
 }
 
 #[cfg(test)]
+pub(crate) fn test_profile_dir(exe_dir: &Path) -> Option<&Path> {
+    // Cargo 1.100 puts unit test executables under <profile>/build/<crate>/<hash>/out.
+    if let Some(build_dir) = exe_dir.ancestors().nth(3)
+        && build_dir.ends_with("build")
+        && exe_dir.ends_with("out")
+    {
+        return build_dir.parent();
+    }
+    exe_dir.parent()
+}
+
+#[cfg(test)]
+pub(crate) fn resolve_test_shim(exe_dir: &Path, env_override: Option<PathBuf>) -> Option<PathBuf> {
+    resolve_shim(exe_dir, env_override).or_else(|| {
+        let path = test_profile_dir(exe_dir)?.join(SHIM_DYLIB_NAME);
+        path.is_file().then_some(path)
+    })
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -149,6 +169,18 @@ mod tests {
         let resolved = resolve_shim(&exe_dir, None);
         assert_eq!(resolved, Some(target_dylib.0.clone()));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn finds_the_profile_dir_for_cargo_unit_tests() {
+        let profile = scratch_dir("cargo-profile");
+        let shim = TempFile::create(profile.join(SHIM_DYLIB_NAME));
+        for relative in ["build/glass-macos/hash/out", "deps"] {
+            let exe_dir = profile.join(relative);
+            assert_eq!(test_profile_dir(&exe_dir), Some(profile.as_path()));
+            assert_eq!(resolve_test_shim(&exe_dir, None), Some(shim.0.clone()));
+        }
+        let _ = std::fs::remove_dir_all(&profile);
     }
 
     #[test]

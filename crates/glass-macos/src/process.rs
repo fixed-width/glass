@@ -157,8 +157,13 @@ fn shim_dylib_path() -> Option<PathBuf> {
 /// [`shim_dylib_path`] against an already-read override — the testable seam (no global env), so
 /// a test can exercise the override tier without `set_var` racing a concurrent env reader.
 fn shim_dylib_path_with(env_override: Option<PathBuf>) -> Option<PathBuf> {
-    let exe_dir = std::env::current_exe().ok()?.parent()?.to_path_buf();
-    crate::shim_path::resolve_shim(&exe_dir, env_override)
+    #[cfg(not(test))]
+    use crate::shim_path::resolve_shim;
+    #[cfg(test)]
+    use crate::shim_path::resolve_test_shim as resolve_shim;
+
+    let exe = std::env::current_exe().ok()?;
+    resolve_shim(exe.parent()?, env_override)
 }
 
 /// Log lines captured by the per-stream [`LineTap`]s started in [`spawn`], drained by
@@ -608,24 +613,13 @@ mod tests {
         Arc::new(Mutex::new(Vec::new()))
     }
 
-    /// Path to the `glass-macos-sandbox-probe` fixture (see `src/bin/sandbox_probe.rs`) that
-    /// the `SandboxLevel::Default` tests below spawn in place of `/bin/sh`. Located the same
-    /// way `shim_dylib_path_with` locates the clip shim: `cargo test`'s own binary lives at
-    /// `target/<profile>/deps/<hash>`, one directory below where `cargo build --all-targets`
-    /// places a plain `[[bin]]` target's unhashed copy. `scripts/test-macos.sh` builds this
-    /// fixture first, so it's never missing under the sanctioned entry point. Panics (never
-    /// skips) if it somehow still is — these tests must not silently pass without exercising
-    /// the containment they assert.
+    /// Locate the sandbox probe that `scripts/test-macos.sh` builds for the containment tests.
     fn sandbox_probe_path() -> PathBuf {
         const PROBE_BIN_NAME: &str = "glass-macos-sandbox-probe";
-        let exe_dir = std::env::current_exe()
-            .expect("read current_exe")
-            .parent()
-            .expect("current_exe has a parent dir")
-            .to_path_buf();
-        let probe = exe_dir
-            .parent()
-            .expect("exe_dir has a parent dir")
+        let exe = std::env::current_exe().expect("read current_exe");
+        let exe_dir = exe.parent().expect("current_exe has a parent dir");
+        let probe = crate::shim_path::test_profile_dir(exe_dir)
+            .expect("find the Cargo profile directory")
             .join(PROBE_BIN_NAME);
         assert!(
             probe.is_file(),

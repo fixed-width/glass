@@ -17,14 +17,18 @@ use glass_core::{AppSpec, SandboxLevel};
 
 use super::sandboxie::{Sandboxie, available, sandboxie_dir};
 
-/// `<profile>` dir (release/debug) holding the built `glass_clip_shim_windows.dll` and `examples/`.
-/// `current_exe` = `<profile>/deps/glass_windows-HASH.exe`.
+/// Cargo profile directory holding `examples/` for the test executable.
 fn profile_dir() -> PathBuf {
     let exe = std::env::current_exe().expect("current_exe");
-    exe.parent()
-        .and_then(|p| p.parent())
-        .expect("profile dir")
-        .to_path_buf()
+    let exe_dir = exe.parent().expect("test executable directory");
+    // Cargo 1.100 puts unit test executables under <profile>/build/<crate>/<hash>/out.
+    if let Some(build_dir) = exe_dir.ancestors().nth(3)
+        && build_dir.ends_with("build")
+        && exe_dir.ends_with("out")
+    {
+        return build_dir.parent().expect("profile dir").to_path_buf();
+    }
+    exe_dir.parent().expect("profile dir").to_path_buf()
 }
 
 /// Poll `sink` until a line contains `needle`, or `timeout` elapses.
