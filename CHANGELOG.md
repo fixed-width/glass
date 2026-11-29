@@ -19,6 +19,8 @@ internal refactors, CI, or test-only changes.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-11-29
+
 ### Changed
 
 - **Breaking in 2.0.0.** Glass defaults to the 18-tool lean MCP profile, with individual actions
@@ -1420,7 +1422,8 @@ First public release — open core, Apache-2.0.
 - Core tools: `glass_start`, `glass_stop`, `glass_screenshot`, `glass_click`,
   `glass_list_windows`, `glass_select_window`, and `glass_doctor`.
 
-[Unreleased]: https://github.com/fixed-width/glass/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/fixed-width/glass/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/fixed-width/glass/compare/v1.10.0...v2.0.0
 [1.10.0]: https://github.com/fixed-width/glass/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/fixed-width/glass/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/fixed-width/glass/compare/v1.7.0...v1.8.0
