@@ -29,7 +29,7 @@ pub struct Cli {
     #[arg(long, global = true, value_name = "PATH")]
     pub audit_log: Option<String>,
 
-    /// Tools exposed to agents: full (default) or lean (actions through glass_do).
+    /// Tool inventory. Lean uses glass_do for actions. Full adds standalone tools.
     #[arg(long, global = true, value_enum, default_value_t)]
     pub tool_profile: crate::tool_profile::ToolProfile,
 
@@ -268,18 +268,25 @@ mod tests {
     #[test]
     fn tool_profile_defaults_and_global_placement() {
         use crate::tool_profile::ToolProfile;
-        assert_eq!(
-            Cli::try_parse_from(["glass-mcp"]).unwrap().tool_profile,
-            ToolProfile::Full
-        );
         for args in [
             vec!["glass-mcp", "--tool-profile", "lean"],
-            vec!["glass-mcp", "serve", "--http", "--tool-profile", "lean"],
-            vec!["glass-mcp", "--tool-profile", "lean", "tools", "--json"],
+            vec!["glass-mcp"],
+            vec!["glass-mcp", "serve", "--http"],
+            vec!["glass-mcp", "tools", "--json"],
         ] {
             assert_eq!(
                 Cli::try_parse_from(args).unwrap().tool_profile,
                 ToolProfile::Lean
+            );
+        }
+        for args in [
+            vec!["glass-mcp", "--tool-profile", "full"],
+            vec!["glass-mcp", "serve", "--http", "--tool-profile", "full"],
+            vec!["glass-mcp", "--tool-profile", "full", "tools", "--json"],
+        ] {
+            assert_eq!(
+                Cli::try_parse_from(args).unwrap().tool_profile,
+                ToolProfile::Full
             );
         }
         assert!(Cli::try_parse_from(["glass-mcp", "--tool-profile", "small"]).is_err());

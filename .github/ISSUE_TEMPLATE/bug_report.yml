@@ -36,7 +36,7 @@ body:
         relevant, and the target app if it matters.
       placeholder: |
         1. glass_start { "run": ["target/release/my-app"] }
-        2. glass_click { "x": 240, "y": 160 }
+        2. glass_do { "actions": [{ "action": "click", "x": 240, "y": 160 }] }
         3. glass_screenshot  → the window is blank
     validations:
       required: true

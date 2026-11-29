@@ -19,7 +19,7 @@ client's filesystem.
   [reference/audit-log.md](audit-log.md).
 - `--desktop shared|separate` — Windows only; override the saved desktop selection for this server.
   Separate requires `desktop enable` setup and never falls back to shared input.
-- `--tool-profile full|lean` — fixed tool inventory for this server, default `full`.
+- `--tool-profile full|lean` — fixed tool inventory for this server, default `lean`.
   Lean uses `glass_do` for actions; see [tool profiles](tools.md#tool-profiles).
 - `--trace-dir <absolute-directory>` — retain supplied inputs and requested results, which can
   contain sensitive data, in a new child of an existing private directory.
@@ -42,7 +42,7 @@ Serve MCP over the network (Streamable HTTP) instead of stdio.
   `--menubar`. Application setup prepares the selected desktop before app work.
 - `--startup` — Windows tray sign-in startup; requires `--tray` and opens a configured app quietly.
 - `--audit-log <path>` — as above.
-- `--tool-profile full|lean` — as above, including menu-bar mode.
+- `--tool-profile full|lean` — as above, including menu-bar and tray modes.
 - `--trace-dir` and `--trace-max-bytes` — as above, including menu-bar mode.
 - `--record-dir` — as above, including menu-bar mode.
 
@@ -67,7 +67,7 @@ refusal or failure. See [Record and export session evidence](../how-to/record-se
 ## `tools`
 
 List the selected profile's MCP tools and schema cost without starting a backend/session or opening
-the audit sink or artifact store. The global `--tool-profile` flag selects full (default) or lean.
+the audit sink or artifact store. Use `--tool-profile full` to show the full inventory.
 
 - `--json` — return `profile`, `tools`, `instructions`, `tools_json_bytes`, `instructions_bytes`,
   `total_bytes`, and `per_tool` (name and serialized bytes). Definitions and instructions match the

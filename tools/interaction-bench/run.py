@@ -142,7 +142,11 @@ def load_config(path, registry):
             {
                 "id": "glass",
                 "adapter": "glass",
-                "command": [str(ROOT / "target/release/glass-mcp")],
+                "command": [
+                    str(ROOT / "target/release/glass-mcp"),
+                    "--tool-profile",
+                    "full",
+                ],
             }
         ],
     )

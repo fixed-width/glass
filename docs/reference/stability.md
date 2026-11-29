@@ -34,9 +34,9 @@ Within a major version, these are stable — Glass will not change them incompat
   accompanying `.sha256` files. An installer or script can depend on the download-URL pattern. See
   [Platform support](platforms.md#release-artifacts) for the exact names.
 
-Tool profiles are explicit inventory choices. The compatible default is full; choosing lean omits
-standalone tools as described in [Tool profiles](tools.md#tool-profiles). A tool omitted by the
-selected profile is distinct from an operation unsupported by the active backend.
+The default tool profile is stable within a major version. Glass 2.0 defaults to lean. To keep
+the Glass 1.x inventory when upgrading, start the server with `--tool-profile full`. Capability
+reports describe backend support and identify the selected inventory. See [Tool profiles](tools.md#tool-profiles).
 
 ## What is not covered
 

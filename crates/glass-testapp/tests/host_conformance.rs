@@ -67,14 +67,14 @@ fn glass_mcp_path() -> std::path::PathBuf {
 const CORE_TOOLS: &[&str] = &[
     "glass_start",
     "glass_screenshot",
-    "glass_click",
+    "glass_do",
     "glass_stop",
     "glass_list_windows",
 ];
 
 /// Non-emptiness floor for `tools/list` — guards against an empty or truncated
 /// listing without pinning the exact count (compared at runtime in the parity test).
-const MIN_TOOLS: usize = 20;
+const MIN_TOOLS: usize = 18;
 
 /// Assert the listed tool names include the core loop and clear the floor.
 fn assert_tool_surface(names: &[String]) {

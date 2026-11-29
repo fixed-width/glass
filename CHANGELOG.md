@@ -21,6 +21,10 @@ internal refactors, CI, or test-only changes.
 
 ### Changed
 
+- **Breaking in 2.0.0.** Glass defaults to the 18-tool lean MCP profile, with individual actions
+  and sequences through `glass_do`. Add `--tool-profile full` to the server command before
+  restarting if your client, scripts, or prompts depend on standalone tools such as `glass_click`
+  or `glass_wait_stable`.
 - Source builds use Rust 1.100.0. Cargo applies a seven-day minimum publish age when selecting
   new dependency versions, configured through `registry.global-min-publish-age` in `.cargo/config.toml`.
 

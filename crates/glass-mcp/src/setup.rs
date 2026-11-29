@@ -63,9 +63,7 @@ pub enum RunMode {
 /// address (only used for [`RunMode::Http`]).
 pub fn registration_line(mode: RunMode, app_bin: &str, addr: &str) -> String {
     match mode {
-        RunMode::Stdio => {
-            format!("claude mcp add glass --scope user -- {app_bin} --tool-profile lean")
-        }
+        RunMode::Stdio => format!("claude mcp add glass --scope user -- {app_bin}"),
         RunMode::Http => format!("claude mcp add --transport http glass http://{addr}/"),
     }
 }
@@ -1225,9 +1223,10 @@ mod tests {
             "/Applications/GlassMcp.app/Contents/MacOS/glass-mcp",
             "127.0.0.1:7300",
         );
-        assert!(line.contains("/Applications/GlassMcp.app/Contents/MacOS/glass-mcp"));
-        assert!(line.contains("mcp add glass"));
-        assert!(line.ends_with("--tool-profile lean"));
+        assert_eq!(
+            line,
+            "claude mcp add glass --scope user -- /Applications/GlassMcp.app/Contents/MacOS/glass-mcp"
+        );
     }
 
     #[test]

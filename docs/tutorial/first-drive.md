@@ -42,8 +42,7 @@ checkout's absolute path:
 {
   "mcpServers": {
     "glass": {
-      "command": "/absolute/path/glass/target/debug/glass-mcp",
-      "args": ["--tool-profile", "lean"]
+      "command": "/absolute/path/glass/target/debug/glass-mcp"
     }
   }
 }

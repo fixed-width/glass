@@ -18,10 +18,9 @@ Jump to [profiles](#tool-profiles), [result format](#result-envelope),
 
 ## Tool profiles
 
-The default **full** profile exposes all 33 tools below. For new agent configurations, use
-`glass-mcp --tool-profile lean` or `glass-mcp serve --http --tool-profile lean` for a fixed 18-tool
-inventory. Full remains
-the default for existing configurations; `--tool-profile full` selects it explicitly.
+Starting in Glass 2.0, the default **lean** profile exposes 18 tools over stdio and HTTP. Select the
+**full** profile with `--tool-profile full` to expose all 33 tools below. Add that flag to existing
+server commands if your workflows rely on standalone tools from Glass 1.x.
 
 Lean keeps lifecycle, discovery, observation, diagnostics, windows and clipboard. It uses
 `glass_do` for individual actions as well as known sequences, omitting these standalone tools:
@@ -48,9 +47,10 @@ change profiles; changing the app or backend does not change the inventory. Shar
 same schemas, annotations, handlers and results in both profiles. Capability reports identify the
 profile separately from backend support.
 
-`glass-mcp tools --json` prints the actual full definitions and shared instructions without starting
-a session; add `--tool-profile lean` for lean. `tools_json_bytes` measures the compact UTF-8 tools
-array, `instructions_bytes` measures initialization guidance, and `total_bytes` is their sum.
+`glass-mcp tools --json` prints the lean definitions and initialization instructions without starting
+a session. Use `glass-mcp --tool-profile full tools --json` to inspect the full profile.
+`tools_json_bytes` measures the compact UTF-8 tools array. `instructions_bytes` measures
+initialization guidance. `total_bytes` is their sum.
 These measure serialized context size, not model tokens or billing. Both inventories and instructions
 have separate regression budgets; no safety guidance is removed automatically to fit them.
 

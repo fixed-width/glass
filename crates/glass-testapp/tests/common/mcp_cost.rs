@@ -15,6 +15,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use glass_mcp::serve::config::ServeConfig;
+use glass_mcp::tool_profile::ToolProfile;
 use rmcp::model::CallToolRequestParams;
 use rmcp::service::RunningService;
 use rmcp::transport::StreamableHttpClientTransport;
@@ -46,7 +47,7 @@ pub fn fixture_run_spec() -> (String, String, String) {
 /// Mirrors `common::mcp_ignore`. Returns the `RunningService`, not a bare `Peer`: dropping the
 /// service cancels the connection (its `DropGuard`), so the caller must hold this until done
 /// and call `.cancel()` itself — a bare `Peer` clone would silently outlive a live connection.
-pub async fn boot_mcp() -> RunningService<RoleClient, ()> {
+pub async fn boot_mcp(tool_profile: ToolProfile) -> RunningService<RoleClient, ()> {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
         .await
         .expect("bind ephemeral loopback port");
@@ -57,7 +58,7 @@ pub async fn boot_mcp() -> RunningService<RoleClient, ()> {
         let cfg = ServeConfig {
             addr,
             token: Some("vcost".into()),
-            tool_profile: Default::default(),
+            tool_profile,
             trace: None,
             recordings: None,
         };

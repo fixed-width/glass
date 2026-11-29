@@ -192,16 +192,14 @@ fn worker_spawn_enabled() -> bool {
 
 #[tool_router]
 impl GlassServer {
-    pub fn new_with_profile(glass: Glass, report: AuditReport, profile: ToolProfile) -> Self {
-        let mut server = Self::new(glass, report);
-        server.tool_router = configured_router(profile);
-        server.tool_profile = profile;
-        server
+    #[cfg(test)]
+    pub fn new(glass: Glass, report: AuditReport) -> Self {
+        Self::new_with_profile(glass, report, ToolProfile::default())
     }
 
-    pub fn new(mut glass: Glass, report: AuditReport) -> Self {
+    pub fn new_with_profile(mut glass: Glass, report: AuditReport, profile: ToolProfile) -> Self {
         let store = Self::prepare_artifacts(&mut glass);
-        Self::new_with_state(glass, report, store)
+        Self::new_with_state(glass, report, store, profile)
     }
 
     pub fn new_configured(
@@ -247,9 +245,7 @@ impl GlassServer {
         if let Some(recordings) = &recordings {
             glass.set_recording_sink(Box::new(recordings.clone()))?;
         }
-        let mut server = Self::new_with_state(glass, report, store);
-        server.tool_router = configured_router(profile);
-        server.tool_profile = profile;
+        let mut server = Self::new_with_state(glass, report, store, profile);
         if let Some(trace) = &trace {
             server.trace_client = trace.new_client();
         }
@@ -302,10 +298,20 @@ impl GlassServer {
                 ProtectedHostPath::file(store.lease_path()),
             ])
             .map_err(|_| crate::artifacts::ArtifactError::ProtectionRegistrationFailed)?;
-        Ok(Self::new_with_state(glass, report, Some(store)))
+        Ok(Self::new_with_state(
+            glass,
+            report,
+            Some(store),
+            ToolProfile::Full,
+        ))
     }
 
-    fn new_with_state(glass: Glass, report: AuditReport, artifacts: Option<ArtifactStore>) -> Self {
+    fn new_with_state(
+        glass: Glass,
+        report: AuditReport,
+        artifacts: Option<ArtifactStore>,
+        profile: ToolProfile,
+    ) -> Self {
         let snapshot_revisions =
             tools::snapshot_diff::SnapshotRevisionStore::new(glass.observation_epoch());
         let artifact_server_id = artifacts
@@ -366,8 +372,8 @@ impl GlassServer {
             artifacts,
             artifact_server_id,
             output_policy,
-            tool_router: Self::tool_router(),
-            tool_profile: ToolProfile::Full,
+            tool_router: configured_router(profile),
+            tool_profile: profile,
             trace: None,
             trace_client: 0,
             recordings: None,
@@ -415,6 +421,7 @@ impl GlassServer {
             crate::boot(None),
             crate::audit::report_from_config(None, |_| None),
             None,
+            ToolProfile::default(),
         );
         server.artifact_server_id = server_id.to_owned();
         server
@@ -2285,6 +2292,7 @@ mod tests {
             glass,
             crate::audit::report_from_config(None, |_| None),
             Some(store),
+            ToolProfile::Full,
         );
         let result = server
             .glass_a11y_snapshot_diff(Parameters(A11ySnapshotDiffArgs {
@@ -2349,6 +2357,7 @@ mod tests {
             glass,
             crate::audit::report_from_config(None, |_| None),
             None,
+            ToolProfile::Full,
         );
         let failed = server
             .glass_a11y_snapshot_diff(Parameters(A11ySnapshotDiffArgs {
@@ -2411,6 +2420,7 @@ mod tests {
             glass,
             crate::audit::report_from_config(None, |_| None),
             None,
+            ToolProfile::Full,
         );
         let first = server
             .glass_a11y_snapshot_diff(Parameters(A11ySnapshotDiffArgs {
@@ -2515,6 +2525,7 @@ mod tests {
             glass,
             crate::audit::report_from_config(None, |_| None),
             None,
+            ToolProfile::Full,
         );
         let first = server
             .glass_a11y_snapshot_diff(Parameters(A11ySnapshotDiffArgs {
