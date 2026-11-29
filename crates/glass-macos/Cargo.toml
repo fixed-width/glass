@@ -109,7 +109,6 @@ name = "glass-macos-sandbox-probe"
 path = "src/bin/sandbox_probe.rs"
 
 [dependencies]
-glass-a11y-macos.workspace = true
 glass-core.workspace = true
 plist = "1"
 serde = { version = "1", features = ["derive"] }
@@ -124,6 +123,7 @@ serde = { version = "1", features = ["derive"] }
 # feature set) out of the build entirely. Each list was derived and verified empirically
 # on macOS.
 [target.'cfg(target_os = "macos")'.dependencies]
+glass-a11y-macos.workspace = true
 glass-video.workspace = true
 aes = { version = "0.8.4", features = ["zeroize"] }
 crypto-bigint = { version = "0.6.1", features = ["alloc", "zeroize"] }
@@ -281,6 +281,7 @@ glass-pipe-unix.workspace = true
 glass-sandbox-macos.workspace = true
 
 [dev-dependencies]
+glass-a11y-macos.workspace = true
 aes = { version = "0.8.4", features = ["zeroize"] }
 crypto-bigint = { version = "0.6.1", features = ["alloc", "zeroize"] }
 getrandom = "0.3"

@@ -14,7 +14,7 @@ esac
 
 docker build --platform linux/amd64 \
     --file "$repository/scripts/musl.Dockerfile" \
-    --tag glass-musl-builder:1.98.1 "$repository/scripts"
+    --tag glass-musl-builder:1.100.0 "$repository/scripts"
 
 docker run --rm --platform linux/amd64 \
     --user "$docker_user" \
@@ -23,5 +23,5 @@ docker run --rm --platform linux/amd64 \
     --mount "type=bind,src=$target_dir/.musl-cargo,dst=/cargo-cache" \
     --env CARGO_HOME=/cargo-cache --env CARGO_TARGET_DIR=/out \
     --env CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}" \
-    glass-musl-builder:1.98.1 \
+    glass-musl-builder:1.100.0 \
     cargo build --locked --target x86_64-unknown-linux-musl -p glass-mcp "$@"
