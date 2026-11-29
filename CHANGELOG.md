@@ -19,7 +19,7 @@ internal refactors, CI, or test-only changes.
 
 ## [Unreleased]
 
-## [2.0.0] - 2026-11-29
+## [2.0.0] - 2026-11-30
 
 ### Changed
 
